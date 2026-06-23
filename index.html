@@ -1,0 +1,2196 @@
+html_content = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stravisco — SMPIT Ar-Rahmah</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;600;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root {
+    --sky: #2AA8E0;
+    --sky-light: #5BC4F0;
+    --sky-dark: #1A7AAD;
+    --sky-pale: #E8F6FD;
+    --white: #FFFFFF;
+    --gold: #F5C842;
+    --gold-dark: #D4A017;
+    --gold-light: #FDE68A;
+    --text-dark: #1A3A5C;
+    --text-mid: #2D5F8A;
+    --text-soft: #5A8AAD;
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(42,168,224,0.15);
+    --shadow-gold: 0 4px 20px rgba(245,200,66,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--sky-pale);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── DECORATIVE CLOUDS ── */
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.85);
+    border-radius: 50px;
+    pointer-events: none;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .cloud-1 { width: 100px; height: 36px; top: 60px; left: 5%; }
+  .cloud-1::before { width: 50px; height: 50px; top: -24px; left: 12px; }
+  .cloud-1::after { width: 36px; height: 36px; top: -16px; left: 44px; }
+  .cloud-2 { width: 140px; height: 44px; top: 120px; right: 8%; }
+  .cloud-2::before { width: 64px; height: 64px; top: -30px; left: 18px; }
+  .cloud-2::after { width: 48px; height: 48px; top: -22px; left: 62px; }
+  .cloud-3 { width: 80px; height: 28px; top: 200px; left: 55%; }
+  .cloud-3::before { width: 40px; height: 40px; top: -18px; left: 10px; }
+  .cloud-3::after { width: 30px; height: 30px; top: -12px; left: 38px; }
+
+  /* ── FLOATING STARS ── */
+  .star-float {
+    position: absolute;
+    font-size: 1.4rem;
+    animation: floatStar 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes floatStar {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-12px) rotate(15deg); }
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid rgba(42,168,224,0.15);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 20px rgba(42,168,224,0.1);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--sky-dark);
+  }
+  .nav-brand .trophy-icon { font-size: 1.4rem; }
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+  }
+  .nav-links a:hover {
+    background: var(--sky);
+    color: white;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--sky-dark) 0%, var(--sky) 50%, var(--sky-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 100px 24px 60px;
+  }
+
+  /* Diagonal white ribbon like reference */
+  .hero-ribbon {
+    position: absolute;
+    background: rgba(255,255,255,0.12);
+    width: 140%;
+    height: 200px;
+    transform: rotate(-8deg);
+    top: 38%;
+    left: -20%;
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-eyebrow {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    color: var(--gold-light);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .hero-trophy {
+    font-size: 5rem;
+    display: block;
+    margin-bottom: 12px;
+    animation: floatTrophy 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
+  }
+  @keyframes floatTrophy {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .hero-script {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    color: var(--white);
+    line-height: 1;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    display: block;
+  }
+
+  .hero-angkatan {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin: 12px 0 8px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .hero-school {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.9);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 32px;
+  }
+
+  .hero-stars {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+  .hero-stars span {
+    font-size: 1.6rem;
+    animation: twinkle 1.5s ease-in-out infinite;
+  }
+  .hero-stars span:nth-child(2) { animation-delay: 0.2s; }
+  .hero-stars span:nth-child(3) { animation-delay: 0.4s; }
+  .hero-stars span:nth-child(4) { animation-delay: 0.2s; }
+  .hero-stars span:nth-child(5) { animation-delay: 0s; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--text-dark);
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 14px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(245,200,66,0.5);
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(245,200,66,0.6);
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 14px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    border: 2px solid rgba(255,255,255,0.5);
+    transition: all 0.25s;
+  }
+  .btn-ghost:hover {
+    background: rgba(255,255,255,0.35);
+    transform: translateY(-3px);
+  }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 80px 24px; }
+
+  .section-tag {
+    display: inline-block;
+    background: var(--sky);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--text-dark);
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .section-sub {
+    font-size: 1.05rem;
+    color: var(--text-soft);
+    font-weight: 600;
+    margin-bottom: 48px;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  .section-header { text-align: center; }
+  .section-header .section-sub { margin-left: auto; margin-right: auto; }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,0.92);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(6px);
+  }
+  .lightbox.open {
+    display: flex;
+    animation: lbFadeIn 0.22s ease;
+  }
+  @keyframes lbFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .lb-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: min(90vw, 900px);
+    max-height: 90vh;
+  }
+
+  #lb-img {
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: 12px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+    object-fit: contain;
+    display: block;
+    animation: lbZoomIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes lbZoomIn {
+    from { transform: scale(0.88); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+
+  .lb-caption {
+    margin-top: 14px;
+    color: rgba(255,255,255,0.9);
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    text-align: center;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .lb-counter {
+    margin-top: 6px;
+    color: rgba(255,255,255,0.45);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .lb-close {
+    position: fixed;
+    top: 20px; right: 24px;
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    color: white;
+    border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+    z-index: 10001;
+  }
+  .lb-close:hover { background: rgba(255,255,255,0.25); }
+
+  .lb-prev, .lb-next {
+    position: fixed;
+    top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50%;
+    width: 52px; height: 52px;
+    font-size: 1.8rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    z-index: 10001;
+    line-height: 1;
+  }
+  .lb-prev { left: 16px; }
+  .lb-next { right: 16px; }
+  .lb-prev:hover, .lb-next:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  @media (max-width: 600px) {
+    .lb-prev { left: 8px; }
+    .lb-next { right: 8px; }
+    .lb-prev, .lb-next { width: 42px; height: 42px; font-size: 1.4rem; }
+  }
+
+  /* Gallery loading state */
+  #gallery-grid .loading-state {
+    grid-column: 1 / -1;
+  }
+  #about {
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+  #about::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: var(--sky-pale);
+    border-radius: 50%;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto 40px;
+  }
+
+  .about-card {
+    background: var(--sky-pale);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+    border: 2px solid rgba(42,168,224,0.1);
+    transition: transform 0.25s;
+  }
+  .about-card:hover { transform: translateY(-4px); }
+  .about-card .icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+  .about-card .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--sky-dark);
+    display: block;
+  }
+  .about-card .label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .about-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-mid);
+    font-weight: 600;
+  }
+
+  /* ── GALLERY PREVIEW ── */
+  #galeri {
+    background: var(--sky-pale);
+    position: relative;
+  }
+
+  /* Polaroid-style grid like reference */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .polaroid {
+    background: white;
+    border-radius: 4px;
+    padding: 12px 12px 40px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    transform: rotate(var(--rot, -2deg));
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    cursor: pointer;
+    position: relative;
+  }
+  .polaroid:nth-child(even) { --rot: 1.5deg; }
+  .polaroid:nth-child(3n) { --rot: -1deg; }
+  .polaroid:hover {
+    transform: rotate(0deg) translateY(-8px) scale(1.04);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+    z-index: 2;
+  }
+
+  /* tape effect */
+  .polaroid::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 22px;
+    background: rgba(253,230,138,0.7);
+    border-radius: 3px;
+  }
+
+  .polaroid img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    border-radius: 2px;
+  }
+
+  .polaroid-caption {
+    position: absolute;
+    bottom: 10px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: var(--text-mid);
+  }
+
+  /* ── ALBUMS ── */
+  #album {
+    background: white;
+  }
+
+  .album-filter {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+  .filter-btn {
+    padding: 8px 20px;
+    border-radius: 50px;
+    border: 2px solid var(--sky);
+    background: transparent;
+    color: var(--sky-dark);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--sky);
+    color: white;
+  }
+
+  .album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .album-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+    text-decoration: none;
+    background: white;
+    display: block;
+    border: 2px solid rgba(42,168,224,0.08);
+  }
+  .album-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(42,168,224,0.2);
+  }
+  .album-thumb {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    display: block;
+  }
+  .album-thumb-placeholder {
+    width: 100%;
+    height: 170px;
+    background: linear-gradient(135deg, var(--sky-pale), var(--sky-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+  }
+  .album-info {
+    padding: 16px;
+  }
+  .album-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--sky);
+    margin-bottom: 4px;
+  }
+  .album-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    line-height: 1.4;
+  }
+  .album-link-icon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--sky-dark);
+  }
+
+  .loading-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px;
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+  .spinner {
+    display: inline-block;
+    width: 36px; height: 36px;
+    border: 3px solid var(--sky-pale);
+    border-top-color: var(--sky);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── VIDEO ── */
+  #video {
+    background: linear-gradient(160deg, var(--sky-dark) 0%, var(--sky) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  #video .section-tag { background: rgba(255,255,255,0.2); }
+  #video .section-title { color: white; }
+  #video .section-sub { color: rgba(255,255,255,0.9); }
+
+  #video::before {
+    content: '🎬';
+    position: absolute;
+    font-size: 12rem;
+    opacity: 0.05;
+    top: -20px;
+    right: -20px;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .video-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    text-decoration: none;
+    display: block;
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .video-card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.18);
+  }
+  .video-thumb-wrap {
+    position: relative;
+  }
+  .video-thumb {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    display: block;
+  }
+  .play-badge {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    transition: background 0.25s;
+  }
+  .video-card:hover .play-badge { background: rgba(0,0,0,0.15); }
+  .play-badge span {
+    width: 54px; height: 54px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .video-info {
+    padding: 16px;
+  }
+  .video-title {
+    font-weight: 800;
+    color: white;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  /* ── YEARBOOK FLIPBOOK ── */
+  #yearbook {
+    background: var(--sky-pale);
+    text-align: center;
+  }
+
+  .flipbook-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(42,168,224,0.15);
+    overflow: hidden;
+    border: 3px solid rgba(42,168,224,0.1);
+  }
+
+  .flipbook-header {
+    background: linear-gradient(90deg, var(--sky-dark), var(--sky));
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .flipbook-title-bar {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: white;
+    font-weight: 700;
+  }
+  .flipbook-badge {
+    background: var(--gold);
+    color: var(--text-dark);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .flipbook-canvas-area {
+    padding: 32px;
+    background: #f0f4f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 500px;
+    position: relative;
+  }
+
+  #pdf-canvas {
+    max-width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    display: block;
+  }
+
+  .pdf-loading {
+    text-align: center;
+    color: var(--text-soft);
+  }
+  .pdf-loading .spinner { display: block; margin: 0 auto 12px; }
+
+  .flipbook-controls {
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    border-top: 2px solid var(--sky-pale);
+    background: white;
+  }
+
+  .flip-btn {
+    background: var(--sky);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .flip-btn:hover:not(:disabled) {
+    background: var(--sky-dark);
+    transform: scale(1.04);
+  }
+  .flip-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .page-indicator {
+    font-weight: 800;
+    color: var(--text-mid);
+    font-size: 0.95rem;
+    min-width: 100px;
+    text-align: center;
+  }
+
+  .flip-fullscreen {
+    background: var(--gold);
+    color: var(--text-dark);
+    border: none;
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 8px;
+  }
+  .flip-fullscreen:hover { background: var(--gold-dark); transform: scale(1.04); }
+
+  /* Page flip animation */
+  .page-flip-anim {
+    animation: pageFlip 0.35s ease-in-out;
+  }
+  @keyframes pageFlip {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.95) rotateY(8deg); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--sky-dark);
+    color: white;
+    text-align: center;
+    padding: 40px 24px;
+  }
+  .footer-trophy { font-size: 3rem; margin-bottom: 12px; display: block; }
+  .footer-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .footer-sub {
+    font-size: 0.88rem;
+    opacity: 0.7;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .footer-divider {
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 16px auto;
+    border-radius: 2px;
+  }
+  .footer-copy {
+    font-size: 0.8rem;
+    opacity: 0.55;
+    font-weight: 600;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 10px 16px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { padding: 5px 10px; font-size: 0.78rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 16px; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .album-grid { grid-template-columns: repeat(2, 1fr); }
+    .video-grid { grid-template-columns: 1fr; }
+    .flipbook-controls { flex-wrap: wrap; gap: 10px; }
+    .flipbook-canvas-area { padding: 16px; min-height: 340px; }
+    section { padding: 60px 16px; }
+  }
+
+  @media (max-width: 480px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+    .album-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── KOMENTAR ALUMNI ── */
+  #komentar {
+    background: linear-gradient(160deg, #f0f9ff 0%, var(--sky-pale) 100%);
+    position: relative;
+  }
+
+  .comment-form-wrap {
+    max-width: 720px;
+    margin: 0 auto 40px;
+  }
+
+  .comment-form-card {
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 8px 40px rgba(42,168,224,0.12);
+    border: 2px solid rgba(42,168,224,0.1);
+  }
+
+  .comment-form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--text-dark);
+    margin-bottom: 20px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .comment-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid rgba(42,168,224,0.2);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .comment-input:focus { border-color: var(--sky); }
+
+  .comment-textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid rgba(42,168,224,0.2);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .comment-textarea:focus { border-color: var(--sky); }
+
+  .comment-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .char-count {
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+
+  .btn-kirim {
+    background: var(--sky);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 16px rgba(42,168,224,0.3);
+  }
+  .btn-kirim:hover:not(:disabled) {
+    background: var(--sky-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(42,168,224,0.4);
+  }
+  .btn-kirim:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .comment-notice {
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .notice-success { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+  .notice-error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+  /* List komentar */
+  .comment-list-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .comment-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
+
+  #comment-count-label {
+    font-weight: 800;
+    color: var(--text-mid);
+    font-size: 0.95rem;
+  }
+
+  .btn-refresh {
+    background: transparent;
+    border: 2px solid var(--sky);
+    color: var(--sky-dark);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-refresh:hover { background: var(--sky); color: white; }
+
+  .comment-loading {
+    text-align: center;
+    padding: 48px;
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+
+  .comment-empty {
+    text-align: center;
+    padding: 48px;
+    color: var(--text-soft);
+    font-size: 1rem;
+    font-weight: 700;
+    background: white;
+    border-radius: 20px;
+    border: 2px dashed rgba(42,168,224,0.2);
+  }
+
+  /* Tiap komentar */
+  .comment-item {
+    background: white;
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px rgba(42,168,224,0.08);
+    border: 1px solid rgba(42,168,224,0.08);
+    transition: transform 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .comment-item:hover { transform: translateY(-2px); }
+
+  .comment-item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .comment-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sky), var(--sky-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: white;
+    flex-shrink: 0;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .comment-meta {
+    flex: 1;
+  }
+
+  .comment-author {
+    font-weight: 800;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+  }
+
+  .comment-kelas {
+    display: inline-block;
+    background: var(--sky-pale);
+    color: var(--sky-dark);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 10px;
+    margin-left: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .comment-time {
+    font-size: 0.75rem;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+
+  .comment-text {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-mid);
+    font-weight: 600;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Tombol balas */
+  .comment-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-balas {
+    background: transparent;
+    border: 1.5px solid rgba(42,168,224,0.3);
+    color: var(--sky-dark);
+    border-radius: 50px;
+    padding: 5px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-balas:hover { background: var(--sky-pale); border-color: var(--sky); }
+
+  /* Form balas inline */
+  .reply-form {
+    margin-top: 14px;
+    background: var(--sky-pale);
+    border-radius: 14px;
+    padding: 16px;
+    border: 1.5px solid rgba(42,168,224,0.15);
+    display: none;
+  }
+  .reply-form.open { display: block; animation: fadeUp 0.25s ease; }
+
+  .reply-form-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .reply-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .reply-name-input {
+    flex: 0 0 160px;
+    padding: 9px 12px;
+    border: 1.5px solid rgba(42,168,224,0.25);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    outline: none;
+  }
+  .reply-name-input:focus { border-color: var(--sky); }
+
+  .reply-textarea {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1.5px solid rgba(42,168,224,0.25);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    resize: none;
+    outline: none;
+    min-height: 70px;
+  }
+  .reply-textarea:focus { border-color: var(--sky); }
+
+  .reply-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .btn-reply-send {
+    background: var(--sky);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-reply-send:hover:not(:disabled) { background: var(--sky-dark); }
+  .btn-reply-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-reply-cancel {
+    background: transparent;
+    border: 1.5px solid rgba(42,168,224,0.25);
+    color: var(--text-soft);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  /* Balasan */
+  .replies-wrap {
+    margin-top: 14px;
+    margin-left: 20px;
+    padding-left: 18px;
+    border-left: 3px solid rgba(42,168,224,0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .reply-item {
+    background: var(--sky-pale);
+    border-radius: 12px;
+    padding: 12px 16px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .reply-author {
+    font-weight: 800;
+    color: var(--sky-dark);
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+  }
+
+  .reply-text {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .reply-time {
+    font-size: 0.7rem;
+    color: var(--text-soft);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .field-row { grid-template-columns: 1fr; }
+    .comment-form-card { padding: 20px 16px; }
+    .reply-input-row { flex-direction: column; }
+    .reply-name-input { flex: none; width: 100%; }
+    .comment-list-wrap, .comment-form-wrap { margin: 0 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-brand">
+    <span class="trophy-icon">🏆</span>
+    Stravisco • SMPIT Ar-Rahmah
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">Tentang</a></li>
+    <li><a href="#galeri">Galeri</a></li>
+    <li><a href="#album">Album</a></li>
+    <li><a href="#video">Video</a></li>
+    <li><a href="#yearbook">Yearbook</a></li>
+    <li><a href="#komentar">💬 Sapa Alumni</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- Clouds -->
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+
+  <!-- Floating stars -->
+  <span class="star-float" style="top:15%;left:8%;animation-delay:0s;">⭐</span>
+  <span class="star-float" style="top:25%;right:10%;animation-delay:0.8s;">✨</span>
+  <span class="star-float" style="top:70%;left:6%;animation-delay:1.2s;">🌟</span>
+  <span class="star-float" style="top:60%;right:7%;animation-delay:0.4s;">⭐</span>
+
+  <!-- Ribbon -->
+  <div class="hero-ribbon"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">SMPIT Ar-Rahmah Makassar</div>
+    <span class="hero-trophy">🏆</span>
+    <span class="hero-script">Stravisco</span>
+    <div class="hero-angkatan">Angkatan Stravisco</div>
+    <div class="hero-school">Membentuk Generasi Tangguh, Mencetak Pemimpin Masa Depan</div>
+    <div class="hero-stars">
+      <span>⭐</span><span>⭐</span><span>🏅</span><span>⭐</span><span>⭐</span>
+    </div>
+    <div class="hero-cta">
+      <a href="#galeri" class="btn-primary">📷 Lihat Galeri</a>
+      <a href="#yearbook" class="btn-ghost">📖 Buka Yearbook</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    ↓ scroll
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <div class="section-tag">Tentang Angkatan</div>
+    <h2 class="section-title" id="about-title">Mereka yang Bersinar</h2>
+    <p class="section-sub" id="about-tagline">Sebuah kebanggaan bagi orang tua, mengukir prestasi dengan akhlak mulia.</p>
+  </div>
+
+  <div class="about-grid reveal">
+    <div class="about-card">
+      <span class="icon">🎓</span>
+      <span class="value" id="stat-siswa">—</span>
+      <span class="label">Siswa</span>
+    </div>
+    <div class="about-card">
+      <span class="icon">📅</span>
+      <span class="value" id="stat-tahun">—</span>
+      <span class="label">Tahun Lulus</span>
+    </div>
+    <div class="about-card">
+      <span class="icon">🏆</span>
+      <span class="value">24</span>
+      <span class="label">Angkatan</span>
+    </div>
+  </div>
+
+  <p class="about-desc reveal" id="about-desc">
+    Stravisco — generasi penerus yang tangguh, berprestasi, dan berakhlak mulia. Kebanggaan sejati bagi keluarga dan SMPIT Ar-Rahmah.
+  </p>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <button class="lb-prev" onclick="lbNav(-1); event.stopPropagation()">‹</button>
+  <button class="lb-next" onclick="lbNav(1); event.stopPropagation()">›</button>
+  <div class="lb-inner" onclick="event.stopPropagation()">
+    <img id="lb-img" src="" alt="">
+    <div id="lb-caption" class="lb-caption"></div>
+    <div id="lb-counter" class="lb-counter"></div>
+  </div>
+</div>
+
+<!-- GALLERY PREVIEW -->
+<section id="galeri">
+  <div class="section-header reveal">
+    <div class="section-tag">Momen Terbaik</div>
+    <h2 class="section-title">Galeri Foto</h2>
+    <p class="section-sub">Setiap potret mengabadikan perjalanan ananda—sebuah cerita tentang ketekunan, persahabatan, dan nilai-nilai mulia.</p>
+  </div>
+
+  <div class="gallery-grid reveal" id="gallery-grid">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div>Memuat galeri...</div>
+    </div>
+  </div>
+</section>
+
+<!-- ALBUM -->
+<section id="album">
+  <div class="section-header reveal">
+    <div class="section-tag">Koleksi Album</div>
+    <h2 class="section-title">Album Kegiatan</h2>
+    <p class="section-sub">Klik album untuk melihat koleksi foto lengkap di Google Photos.</p>
+  </div>
+
+  <div class="album-filter reveal" id="album-filter">
+    <button class="filter-btn active" data-filter="all">Semua</button>
+  </div>
+
+  <div class="album-grid" id="album-grid">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div>Memuat album...</div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section id="video">
+  <div class="section-header reveal">
+    <div class="section-tag">Video Kenangan</div>
+    <h2 class="section-title">Rekam Jejak Akademis Stravisco</h2>
+    <p class="section-sub">Klik untuk menonton dokumentasi di YouTube.</p>
+  </div>
+
+  <div class="video-grid" id="video-grid">
+    <div class="loading-state" style="color:rgba(255,255,255,0.7)">
+      <div class="spinner"></div>
+      <div>Memuat video...</div>
+    </div>
+  </div>
+</section>
+
+<!-- YEARBOOK FLIPBOOK -->
+<section id="yearbook">
+  <div class="section-header reveal">
+    <div class="section-tag">Buku Tahunan</div>
+    <h2 class="section-title">Yearbook Stravisco 2025/2026</h2>
+    <p class="section-sub">Setiap lembar adalah saksi dari proses tumbuh kembang, perjuangan, dan doa yang menyertai langkah ananda.</p>
+  </div>
+
+  <div class="flipbook-wrapper reveal">
+    <div class="flipbook-header">
+      <span class="flipbook-title-bar">📖 Yearbook · Stravisco · SMPIT Ar-Rahmah</span>
+      <span class="flipbook-badge">🏆 STRAVISCO</span>
+    </div>
+
+    <div class="flipbook-canvas-area">
+      <div class="pdf-loading" id="pdf-loading">
+        <div class="spinner"></div>
+        <p style="font-weight:700;color:var(--text-mid)">Memuat Yearbook...</p>
+        <p style="font-size:0.85rem;color:var(--text-soft);margin-top:6px">Harap tunggu sebentar 📖</p>
+      </div>
+      <canvas id="pdf-canvas" style="display:none;"></canvas>
+    </div>
+
+    <div class="flipbook-controls">
+      <button class="flip-btn" id="btn-prev" disabled>← Sebelumnya</button>
+      <span class="page-indicator" id="page-indicator">— / —</span>
+      <button class="flip-btn" id="btn-next" disabled>Berikutnya →</button>
+      <button class="flip-fullscreen" id="btn-fullscreen">⛶ Layar Penuh</button>
+    </div>
+  </div>
+</section>
+
+<!-- KOMENTAR ALUMNI -->
+<section id="komentar">
+  <div class="section-header reveal">
+    <div class="section-tag">Ruang Alumni</div>
+    <h2 class="section-title">Sapa Sahabatmu 👋</h2>
+    <p class="section-sub">Jejak langkah di SMPIT Ar-Rahmah mungkin telah usai, namun ikatan ukhuwah ini akan terus abadi. Tinggalkan pesan dan doa untuk sahabat seperjuangan.</p>
+  </div>
+
+  <!-- Form Komentar -->
+  <div class="comment-form-wrap reveal" id="comment-form-wrap">
+    <div class="comment-form-card">
+      <h3 class="comment-form-title">✍️ Tulis Pesanmu</h3>
+      <div class="comment-fields">
+        <div class="field-row">
+          <input type="text" id="c-nama" placeholder="Nama kamu" maxlength="60" class="comment-input">
+          <input type="text" id="c-kelas" placeholder="Kelas dulu (misal: 9A)" maxlength="20" class="comment-input">
+        </div>
+        <textarea id="c-pesan" placeholder="Tulis pesanmu untuk teman-teman alumni... 💬" maxlength="500" class="comment-textarea" rows="3"></textarea>
+        <div class="comment-form-footer">
+          <span class="char-count" id="char-count">0 / 500</span>
+          <button class="btn-kirim" id="btn-kirim" onclick="kirimKomentar()">
+            <span id="kirim-label">Kirim Pesan 🚀</span>
+          </button>
+        </div>
+      </div>
+      <div class="comment-notice" id="comment-notice" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Daftar Komentar -->
+  <div class="comment-list-wrap" id="comment-list-wrap">
+    <div class="comment-list-header">
+      <span id="comment-count-label">Memuat pesan...</span>
+      <button class="btn-refresh" onclick="loadKomentar()">↻ Refresh</button>
+    </div>
+    <div id="comment-list">
+      <div class="comment-loading">
+        <div class="spinner"></div>
+        <p>Memuat pesan alumni...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-trophy">🏆</span>
+  <div class="footer-title">Stravisco • SMPIT Ar-Rahmah</div>
+  <div class="footer-sub">SMPIT Ar-Rahmah Makassar — "Generasi Qurani, Berprestasi, Berakhlak Mulia"</div>
+  <div class="footer-divider"></div>
+  <div class="footer-copy">© 2025/2026 Yayasan Ar-Rahmah Sulawesi · Media & Humas</div>
+</footer>
+
+<script>
+// ── CONFIG ──
+const SHEETS_ID = '1xT0QBBjVSuqN1Pmoe1rr8UCtkA3dWgrOGMadZlZIDnY';
+const PDF_URL = 'https://raw.githubusercontent.com/mustainruddin-svg/angkatan24/main/Yearbooks%20Achivers%20Publ.pdf';
+
+// ── GOOGLE SHEETS FETCH ──
+async function fetchSheet(sheetName) {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEETS_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} saat fetch sheet: ${sheetName}`);
+  const text = await res.text();
+
+  // Cari posisi JSON yang valid (lebih robust dari substring hardcode)
+  const startIdx = text.indexOf('{');
+  const endIdx = text.lastIndexOf('}');
+  if (startIdx === -1 || endIdx === -1) throw new Error(`Response tidak valid dari sheet: ${sheetName}`);
+  const json = JSON.parse(text.substring(startIdx, endIdx + 1));
+  if (!json.table) throw new Error(`Tabel kosong di sheet: ${sheetName}`);
+
+  // Ambil label kolom — kalau label kosong pakai id kolom
+  const cols = json.table.cols.map((c, i) => {
+    const label = (c.label || '').trim().toLowerCase().replace(/\s+/g, '_');
+    return label || String.fromCharCode(65 + i).toLowerCase();
+  });
+
+  console.log(`[${sheetName}] Kolom:`, cols);
+
+  const rows = (json.table.rows || []).map(row => {
+    const obj = {};
+    (row.c || []).forEach((cell, i) => {
+      obj[cols[i]] = (cell && cell.v !== null && cell.v !== undefined)
+        ? String(cell.v).trim() : '';
+    });
+    return obj;
+  }).filter(r => Object.values(r).some(v => v !== ''));
+
+  console.log(`[${sheetName}] ${rows.length} baris:`, rows);
+  return rows;
+}
+
+// ── GALERI FOTO — dynamic dari Sheets ──
+let galeriItems = []; // [{photo_url, caption}]
+let lbIndex = 0;
+
+async function loadGaleri() {
+  const grid = document.getElementById('gallery-grid');
+  try {
+    let rows = await fetchSheet('Galeri');
+
+    rows = rows.map(r => ({
+      photo_url : r.photo_url  || r.a || '',
+      caption   : r.caption    || r.b || '',
+    })).filter(r =>
+      // buang baris header yang ikut ter-fetch
+      r.photo_url !== 'photo_url' &&
+      r.caption   !== 'caption'   &&
+      r.photo_url !== '' &&
+      r.photo_url.startsWith('http')
+    );
+
+    if (!rows.length) {
+      grid.innerHTML = '<div class="loading-state">Belum ada foto di galeri.</div>';
+      return;
+    }
+
+    galeriItems = rows;
+
+    grid.innerHTML = rows.map((r, idx) => `
+      <div class="polaroid" onclick="openLightbox(${idx})" title="Klik untuk perbesar">
+        <img
+          src="${r.photo_url}"
+          alt="${r.caption || 'Foto kenangan'}"
+          loading="lazy"
+          onerror="this.closest('.polaroid').style.display='none'"
+        >
+        <span class="polaroid-caption">${r.caption || 'Kenangan Indah ✨'}</span>
+      </div>
+    `).join('');
+
+  } catch(e) {
+    console.error('Galeri load error:', e);
+    grid.innerHTML = `<div class="loading-state">⚠️ Gagal memuat galeri.<br>
+      <small>Pastikan sheet <b>Galeri</b> sudah ada dan publik.<br>
+      Kolom: <b>photo_url</b> | <b>caption</b></small></div>`;
+  }
+}
+
+// ── LIGHTBOX ENGINE ──
+function openLightbox(idx) {
+  lbIndex = idx;
+  renderLightbox();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function lbNav(dir) {
+  lbIndex = (lbIndex + dir + galeriItems.length) % galeriItems.length;
+  renderLightbox();
+}
+
+function renderLightbox() {
+  const item = galeriItems[lbIndex];
+  const img  = document.getElementById('lb-img');
+  img.style.animation = 'none';
+  img.offsetHeight; // reflow
+  img.style.animation = '';
+  img.src = item.photo_url;
+  img.alt = item.caption || '';
+  document.getElementById('lb-caption').textContent = item.caption || '';
+  document.getElementById('lb-counter').textContent = `${lbIndex + 1} / ${galeriItems.length}`;
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'ArrowRight') lbNav(1);
+  if (e.key === 'ArrowLeft')  lbNav(-1);
+  if (e.key === 'Escape')     closeLightbox();
+});
+
+// ── LOAD ABOUT ──
+async function loadAbout() {
+  try {
+    let rows = await fetchSheet('About');
+    if (!rows.length) return;
+
+    // Normalise a/b/c/d/e → nama kolom yang benar
+    rows = rows.map(r => ({
+      angkatan_name : r.angkatan_name || r.a || '',
+      tagline       : r.tagline       || r.b || '',
+      jumlah_siswa  : r.jumlah_siswa  || r.c || '',
+      tahun_lulus   : r.tahun_lulus   || r.d || '',
+      deskripsi     : r.deskripsi     || r.e || '',
+    })).filter(r => r.angkatan_name !== 'angkatan_name' && r.angkatan_name);
+
+    if (!rows.length) return;
+    const d = rows[0];
+    if (d.angkatan_name) document.getElementById('about-title').textContent = d.angkatan_name;
+    if (d.tagline)       document.getElementById('about-tagline').textContent = d.tagline;
+    if (d.jumlah_siswa)  document.getElementById('stat-siswa').textContent = d.jumlah_siswa;
+    if (d.tahun_lulus)   document.getElementById('stat-tahun').textContent = d.tahun_lulus;
+    if (d.deskripsi)     document.getElementById('about-desc').textContent = d.deskripsi;
+  } catch(e) {
+    console.error('About load error:', e);
+    document.getElementById('about-desc').textContent = 'Angkatan Stravisco SMPIT Ar-Rahmah — generasi penerus yang tangguh, berprestasi, dan berakhlak mulia.';
+  }
+}
+
+// ── GOOGLE PHOTOS THUMBNAIL EXTRACTOR ──
+function extractGooglePhotosThumbnail(albumLink) {
+  if (!albumLink) return null;
+  const patterns = [
+    /photos\.google\.com\/(?:u\/\d+\/)?album\/([^/?&#]+)/,
+    /photos\.app\.goo\.gl\/([^/?&#]+)/,
+    /photos\.google\.com\/share\/([^/?&#]+)/,
+  ];
+
+  for (const pat of patterns) {
+    const m = albumLink.match(pat);
+    if (m) {
+      return null; 
+    }
+  }
+  return null;
+}
+
+// ── LOAD ALBUMS ──
+async function loadAlbums() {
+  const grid = document.getElementById('album-grid');
+  const filterBar = document.getElementById('album-filter');
+  try {
+    let rows = await fetchSheet('Albums');
+    if (!rows.length) {
+      grid.innerHTML = '<div class="loading-state">Belum ada album tersedia.</div>';
+      return;
+    }
+
+    rows = rows.map(r => ({
+      thumbnail_url : r.thumbnail_url || r.a || '',
+      album_title   : r.album_title   || r.b || '',
+      album_link    : r.album_link    || r.c || '',
+      kategori      : r.kategori      || r.d || '',
+    })).filter(r =>
+      r.thumbnail_url !== 'thumbnail_url' && r.album_title !== 'album_title'
+      && (r.album_title || r.thumbnail_url || r.album_link)
+    );
+
+    if (!rows.length) {
+      grid.innerHTML = '<div class="loading-state">Belum ada album tersedia.</div>';
+      return;
+    }
+
+    const cats = [...new Set(rows.map(r => r.kategori).filter(Boolean))];
+    cats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn';
+      btn.dataset.filter = cat;
+      btn.textContent = cat;
+      btn.onclick = () => filterAlbums(cat);
+      filterBar.appendChild(btn);
+    });
+
+    grid.innerHTML = rows.map(r => {
+      let thumbHtml = '';
+
+      if (r.thumbnail_url) {
+        if (r.thumbnail_url.includes('lh3.googleusercontent.com') || 
+            r.thumbnail_url.includes('lh4.googleusercontent.com') ||
+            r.thumbnail_url.includes('googleusercontent.com')) {
+          const baseUrl = r.thumbnail_url.replace(/=w\d+-h\d+.*$/, '').replace(/=s\d+.*$/, '');
+          thumbHtml = `<img class="album-thumb" src="${baseUrl}=w400-h220-c" alt="${r.album_title}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'album-thumb-placeholder\\'>📷</div>'">`;
+        } else if (r.thumbnail_url.startsWith('http')) {
+          thumbHtml = `<img class="album-thumb" src="${r.thumbnail_url}" alt="${r.album_title}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'album-thumb-placeholder\\'>📷</div>'">`;
+        } else {
+          thumbHtml = `<div class="album-thumb-placeholder">📷</div>`;
+        }
+      } else {
+        thumbHtml = `<div class="album-thumb-placeholder gphoto-placeholder">
+          <div style="text-align:center;">
+            <div style="font-size:2.2rem;margin-bottom:6px;">📸</div>
+            <div style="font-size:0.7rem;font-weight:700;color:var(--sky-dark);opacity:0.7;">Google Photos</div>
+          </div>
+        </div>`;
+      }
+
+      return `
+        <a class="album-card" href="${r.album_link || '#'}" target="_blank" rel="noopener" data-cat="${r.kategori || ''}">
+          ${thumbHtml}
+          <div class="album-info">
+            <div class="album-tag">${r.kategori || 'Album'}</div>
+            <div class="album-title">${r.album_title || 'Album Foto'}</div>
+            <div class="album-link-icon">📂 Buka di Google Photos</div>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+  } catch(e) {
+    console.error('Album load error:', e);
+    grid.innerHTML = '<div class="loading-state">⚠️ Gagal memuat album.<br><small>Pastikan Sheets sudah publik (Anyone with link).</small></div>';
+  }
+}
+
+function filterAlbums(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === cat || (cat === 'all' && b.dataset.filter === 'all')));
+  document.querySelectorAll('.album-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+// ── LOAD VIDEOS ──
+async function loadVideos() {
+  const grid = document.getElementById('video-grid');
+  try {
+    let rows = await fetchSheet('Videos');
+    if (!rows.length) {
+      grid.innerHTML = '<div class="loading-state" style="color:rgba(255,255,255,0.7)">Belum ada video tersedia.</div>';
+      return;
+    }
+
+    rows = rows.map(r => ({
+      thumbnail_url : r.thumbnail_url || r.a || '',
+      video_title   : r.video_title   || r.b || '',
+      youtube_link  : r.youtube_link  || r.c || '',
+    })).filter(r =>
+      r.video_title !== 'video_title'
+      && r.thumbnail_url !== 'thumbnail_url'
+      && (r.video_title || r.youtube_link)
+    );
+
+    if (!rows.length) {
+      grid.innerHTML = '<div class="loading-state" style="color:rgba(255,255,255,0.7)">Belum ada video tersedia.</div>';
+      return;
+    }
+
+    grid.innerHTML = rows.map(r => {
+      const ytId = extractYouTubeId(r.youtube_link || '');
+      const thumb = r.thumbnail_url || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '');
+      return `
+        <a class="video-card" href="${r.youtube_link || '#'}" target="_blank" rel="noopener">
+          <div class="video-thumb-wrap">
+            ${thumb
+              ? `<img class="video-thumb" src="${thumb}" alt="${r.video_title}" loading="lazy">`
+              : '<div style="height:175px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:3rem;">🎬</div>'
+            }
+            <div class="play-badge"><span>▶</span></div>
+          </div>
+          <div class="video-info">
+            <div class="video-title">${r.video_title || 'Video Kenangan'}</div>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+  } catch(e) {
+    console.error('Video load error:', e);
+    grid.innerHTML = '<div class="loading-state" style="color:rgba(255,255,255,0.8)">⚠️ Gagal memuat video.<br><small>Pastikan Sheets sudah publik.</small></div>';
+  }
+}
+
+function extractYouTubeId(url) {
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([^&?/]+)/);
+  return m ? m[1] : null;
+}
+
+// ── PDF FLIPBOOK ──
+let pdfDoc = null, currentPage = 1, totalPages = 0;
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+async function loadPDF() {
+  try {
+    const loadingTask = pdfjsLib.getDocument({
+      url: PDF_URL,
+      withCredentials: false,
+      cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+      cMapPacked: true
+    });
+    pdfDoc = await loadingTask.promise;
+    totalPages = pdfDoc.numPages;
+    currentPage = 1;
+    document.getElementById('btn-prev').disabled = false;
+    document.getElementById('btn-next').disabled = false;
+    renderPage(currentPage);
+  } catch(e) {
+    console.warn('PDF load error:', e);
+    const area = document.querySelector('.flipbook-canvas-area');
+    area.innerHTML = `
+      <div style="text-align:center;padding:40px;">
+        <div style="font-size:3rem;margin-bottom:16px;">📖</div>
+        <p style="font-weight:800;color:var(--text-dark);font-size:1.1rem;margin-bottom:8px;">Yearbook siap dibuka!</p>
+        <p style="color:var(--text-soft);font-size:0.9rem;margin-bottom:24px;">Klik tombol di bawah untuk membuka Yearbook Stravisco 2025/2026</p>
+        <a href="${PDF_URL}" target="_blank" rel="noopener"
+           style="background:var(--sky);color:white;padding:14px 32px;border-radius:50px;text-decoration:none;font-weight:800;font-size:0.95rem;display:inline-block;">
+          📄 Buka Yearbook
+        </a>
+      </div>
+    `;
+    document.getElementById('pdf-loading').style.display = 'none';
+    document.getElementById('btn-prev').style.display = 'none';
+    document.getElementById('btn-next').style.display = 'none';
+    document.getElementById('page-indicator').textContent = 'Yearbook';
+  }
+}
+
+async function renderPage(num) {
+  const canvas = document.getElementById('pdf-canvas');
+  const loading = document.getElementById('pdf-loading');
+
+  loading.style.display = 'block';
+  canvas.style.display = 'none';
+
+  const page = await pdfDoc.getPage(num);
+  const viewport = page.getViewport({ scale: 1.4 });
+
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+
+  await page.render({
+    canvasContext: canvas.getContext('2d'),
+    viewport
+  }).promise;
+
+  loading.style.display = 'none';
+  canvas.style.display = 'block';
+  canvas.classList.add('page-flip-anim');
+  canvas.addEventListener('animationend', () => canvas.classList.remove('page-flip-anim'), { once: true });
+
+  document.getElementById('page-indicator').textContent = `Halaman ${num} / ${totalPages}`;
+  document.getElementById('btn-prev').disabled = num <= 1;
+  document.getElementById('btn-next').disabled = num >= totalPages;
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  if (currentPage > 1) { currentPage--; renderPage(currentPage); }
+});
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (currentPage < totalPages) { currentPage++; renderPage(currentPage); }
+});
+document.getElementById('btn-fullscreen').addEventListener('click', () => {
+  window.open(PDF_URL, '_blank');
+});
+
+// ─────────────────────────────────────────────
+// KOMENTAR ALUMNI — Google Sheets backend
+// ─────────────────────────────────────────────
+const KOMENTAR_SCRIPT_URL = 'URL_WEB_APP_ANDA_DI_SINI'; // <-- Ganti dengan URL dari Google Apps Script Anda
+
+let localComments = [];
+
+function localKey() { return 'stravisco_comments_v1'; }
+
+function loadLocalComments() {
+  try { return JSON.parse(localStorage.getItem(localKey()) || '[]'); }
+  catch { return []; }
+}
+
+function saveLocalComments(arr) {
+  try { localStorage.setItem(localKey(), JSON.stringify(arr)); } catch {}
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 60000)   return 'baru saja';
+  if (diff < 3600000) return `${Math.floor(diff/60000)} menit lalu`;
+  if (diff < 86400000) return `${Math.floor(diff/3600000)} jam lalu`;
+  if (diff < 604800000) return `${Math.floor(diff/86400000)} hari lalu`;
+  return d.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function getInitial(name) {
+  return (name || '?').trim().charAt(0).toUpperCase();
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function renderComments(comments) {
+  const list = document.getElementById('comment-list');
+  const countLabel = document.getElementById('comment-count-label');
+
+  if (!comments.length) {
+    list.innerHTML = `<div class="comment-empty">💬 Belum ada pesan. Jadilah yang pertama menyapa!</div>`;
+    countLabel.textContent = '0 Pesan';
+    return;
+  }
+
+  countLabel.textContent = `${comments.length} Pesan Alumni`;
+
+  list.innerHTML = comments.map((c, idx) => `
+    <div class="comment-item" id="comment-${c.id}">
+      <div class="comment-item-header">
+        <div class="comment-avatar">${escHtml(getInitial(c.nama))}</div>
+        <div class="comment-meta">
+          <span class="comment-author">${escHtml(c.nama)}</span>
+          ${c.kelas ? `<span class="comment-kelas">${escHtml(c.kelas)}</span>` : ''}
+          <div class="comment-time">${formatTime(c.timestamp)}</div>
+        </div>
+      </div>
+      <div class="comment-text">${escHtml(c.pesan)}</div>
+      <div class="comment-actions">
+        <button class="btn-balas" onclick="toggleReplyForm('${c.id}')">💬 Balas</button>
+      </div>
+
+      <div class="reply-form" id="reply-form-${c.id}">
+        <div class="reply-form-inner">
+          <div class="reply-input-row">
+            <input type="text" class="reply-name-input" id="rname-${c.id}" placeholder="Nama kamu" maxlength="60">
+            <textarea class="reply-textarea" id="rtext-${c.id}" placeholder="Tulis balasanmu... 💬" maxlength="300" rows="2"></textarea>
+          </div>
+          <div class="reply-form-actions">
+            <button class="btn-reply-cancel" onclick="toggleReplyForm('${c.id}')">Batal</button>
+            <button class="btn-reply-send" onclick="kirimBalasan('${c.id}')">Kirim Balasan ↩</button>
+          </div>
+        </div>
+      </div>
+
+      ${c.replies && c.replies.length ? `
+        <div class="replies-wrap">
+          ${c.replies.map(r => `
+            <div class="reply-item">
+              <div class="reply-author">↩ ${escHtml(r.nama)}</div>
+              <div class="reply-text">${escHtml(r.pesan)}</div>
+              <div class="reply-time">${formatTime(r.timestamp)}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+function toggleReplyForm(id) {
+  const form = document.getElementById(`reply-form-${id}`);
+  if (form.classList.contains('open')) {
+    form.classList.remove('open');
+  } else {
+    document.querySelectorAll('.reply-form.open').forEach(f => f.classList.remove('open'));
+    form.classList.add('open');
+  }
+}
+
+async function loadKomentar() {
+  const list = document.getElementById('comment-list');
+  list.innerHTML = `<div class="comment-loading"><div class="spinner"></div><p>Memuat pesan alumni...</p></div>`;
+
+  try {
+    const res = await fetch(`${KOMENTAR_SCRIPT_URL}?action=getComments`);
+    const data = await res.json();
+    localComments = data.comments || [];
+    saveLocalComments(localComments);
+    renderComments(localComments);
+  } catch(e) {
+    console.warn('Load dari GAS gagal, pakai cache lokal:', e);
+    localComments = loadLocalComments();
+    renderComments(localComments);
+  }
+}
+
+async function kirimKomentar() {
+  const nama   = document.getElementById('c-nama').value.trim();
+  const kelas  = document.getElementById('c-kelas').value.trim();
+  const pesan  = document.getElementById('c-pesan').value.trim();
+  const btn    = document.getElementById('btn-kirim');
+  const label  = document.getElementById('kirim-label');
+
+  if (!nama)  { showNotice('⚠️ Nama tidak boleh kosong.', 'error'); return; }
+  if (!pesan) { showNotice('⚠️ Pesan tidak boleh kosong.', 'error'); return; }
+  if (pesan.length < 3) { showNotice('⚠️ Pesan terlalu singkat.', 'error'); return; }
+
+  btn.disabled = true;
+  label.textContent = 'Mengirim...';
+
+  const newComment = {
+    id: generateId(),
+    nama, kelas, pesan,
+    timestamp: Date.now(),
+    replies: []
+  };
+
+  try {
+    const params = new URLSearchParams({
+      action    : 'addComment',
+      id        : newComment.id,
+      nama      : newComment.nama,
+      kelas     : newComment.kelas,
+      pesan     : newComment.pesan,
+      timestamp : newComment.timestamp
+    });
+
+    await fetch(`${KOMENTAR_SCRIPT_URL}?${params.toString()}`, {
+      method: 'GET',
+      mode  : 'no-cors'
+    });
+
+    localComments.unshift(newComment);
+    saveLocalComments(localComments);
+    renderComments(localComments);
+
+    document.getElementById('c-nama').value  = '';
+    document.getElementById('c-kelas').value = '';
+    document.getElementById('c-pesan').value = '';
+    document.getElementById('char-count').textContent = '0 / 500';
+    showNotice('✅ Pesanmu terkirim! Semoga sahabat lama membacanya 🎉', 'success');
+
+    setTimeout(loadKomentar, 2000);
+
+  } catch(e) {
+    console.error('Kirim komentar error:', e);
+    localComments.unshift(newComment);
+    saveLocalComments(localComments);
+    renderComments(localComments);
+    showNotice('✅ Pesan tersimpan! (akan sinkron saat refresh)', 'success');
+  }
+
+  btn.disabled = false;
+  label.textContent = 'Kirim Pesan 🚀';
+}
+
+async function kirimBalasan(commentId) {
+  const namaEl = document.getElementById(`rname-${commentId}`);
+  const textEl = document.getElementById(`rtext-${commentId}`);
+  const btnEl  = document.querySelector(`#reply-form-${commentId} .btn-reply-send`);
+
+  const nama  = namaEl.value.trim();
+  const pesan = textEl.value.trim();
+
+  if (!nama)  { alert('Nama tidak boleh kosong.'); return; }
+  if (!pesan) { alert('Pesan balasan tidak boleh kosong.'); return; }
+
+  btnEl.disabled = true;
+  btnEl.textContent = 'Mengirim...';
+
+  const newReply = { id: generateId(), nama, pesan, timestamp: Date.now() };
+
+  try {
+    const params = new URLSearchParams({
+      action    : 'addReply',
+      id        : newReply.id,
+      commentId : commentId,
+      nama      : newReply.nama,
+      pesan     : newReply.pesan,
+      timestamp : newReply.timestamp
+    });
+
+    await fetch(`${KOMENTAR_SCRIPT_URL}?${params.toString()}`, {
+      method: 'GET',
+      mode  : 'no-cors'
+    });
+
+  } catch(e) {
+    console.warn('Kirim balasan error:', e);
+  }
+
+  const idx = localComments.findIndex(c => c.id === commentId);
+  if (idx !== -1) {
+    localComments[idx].replies = localComments[idx].replies || [];
+    localComments[idx].replies.push(newReply);
+    saveLocalComments(localComments);
+    renderComments(localComments);
+  }
+
+  setTimeout(loadKomentar, 2000);
+}
+
+function showNotice(msg, type) {
+  const el = document.getElementById('comment-notice');
+  el.textContent = msg;
+  el.className = `comment-notice notice-${type}`;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4500);
+}
+
+document.getElementById('c-pesan').addEventListener('input', function() {
+  document.getElementById('char-count').textContent = `${this.value.length} / 500`;
+});
+
+loadKomentar();
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+loadAbout();
+loadGaleri();
+loadAlbums();
+loadVideos();
+loadPDF();
+</script>
+</body>
+</html>"""
+
+with open('index_stravisco.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("[file-tag: index_stravisco.html]")
